@@ -1,0 +1,11 @@
+node_modules/
+venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+build/
+dist/
+backend/venv/
+backend/baseline_model.pkl
+*.dll

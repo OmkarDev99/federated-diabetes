@@ -1,0 +1,37 @@
+🟠 Low Risk IDs
+These will trigger managed care and consultation routines based on their age bracket.
+
+
+ID 2 (Age 35)
+ID 3 (Age 62)
+ID 4 (Age 73)
+ID 5 (Age 68)
+ID 6 (Age 40)
+ID 9 (Age 50)
+ID 10 (Age 70)
+ID 12 (Age 32)
+ID 13 (Age 46)
+🟠 Moderate Risk IDs
+These will trigger managed care and consultation routines based on their age bracket.
+
+ID 1 (Age 42)
+ID 15 (Age 35)
+ID 23 (Age 60)
+ID 25 (Age 60)
+ID 28 (Age 26)
+ID 31 (Age 55)
+ID 36 (Age 52)
+ID 38 (Age 40)
+ID 67 (Age 30)
+🔴 High Risk IDs
+These will trigger critical review and strict medical adherence routines.
+
+ID 7 (Age 35)
+ID 8 (Age 25)
+ID 24 (Age 29)
+ID 26 (Age 60)
+ID 56 (Age 32)
+ID 63 (Age 35)
+ID 65 (Age 52)
+ID 82 (Age 54)
+ID 85 (Age 32)
