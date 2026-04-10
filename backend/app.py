@@ -4,7 +4,7 @@ import os
 import glob
 from sklearn.model_selection import train_test_split
 import pandas as pd
-import tensorflow as tf
+import tflite_runtime.interpreter as tflite
 import numpy as np
 import threading
 import subprocess
@@ -21,12 +21,17 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for React frontend
 
 # -----------------------------------
-# Load Model and Data ONCE
+# Load TFLite Model ONCE
 # -----------------------------------
 
-print("🔄 Loading Federated Global Model...")
-model = tf.keras.models.load_model("federated_global_model.h5")
-print("✅ Model Loaded Successfully")
+print("🔄 Loading TFLite Federated Global Model...")
+interpreter = tflite.Interpreter(model_path="model.tflite")
+interpreter.allocate_tensors()
+
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+print("✅ TFLite Model Loaded Successfully")
 
 print("🔄 Loading Cleaned Dataset...")
 df = pd.read_csv("../dataset/cleaned_diabetic_data.csv")
@@ -238,8 +243,12 @@ def predict(patient_id):
 
     X = preprocess_patient(patient_data)
 
-    prediction = model.predict(X)[0][0]
-    probability = float(prediction)
+    # TFLite Inference
+    interpreter.set_tensor(input_details[0]['index'], X)
+    interpreter.invoke()
+    output_data = interpreter.get_tensor(output_details[0]['index'])
+    
+    probability = float(output_data[0][0])
 
     # Instead of mathematically mapping Probability -> Level, use exact CSV string.
     # E.g., probability might be 0.81 but Risk in CSV is "High".
