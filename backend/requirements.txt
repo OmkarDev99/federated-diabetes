@@ -4,5 +4,3 @@ pandas
 scikit-learn
 numpy
 gunicorn
-tflite-runtime
-flwr
