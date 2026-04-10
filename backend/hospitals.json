@@ -22,5 +22,33 @@
     "hospital_6": {
         "password": "598a1a400c1dfdf36974e69d7e1bc98593f2e15015eed8e9b7e47a83b31693d5",
         "hospital_id": 6
+    },
+    "Test Hospital": {
+        "password": "87d452521c9a7f5c9052ae6190e900a46e2a2df5f144158c2fc20b797adb470b",
+        "hospital_id": 7
+    },
+    "tester_hub": {
+        "password": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f",
+        "hospital_id": 8
+    },
+    "hospital7": {
+        "password": "fbb4a8a163ffa958b4f02bf9cabb30cfefb40de803f2c4c346a9d39b3be1b544",
+        "hospital_id": 9
+    },
+    "hospital7hospital7": {
+        "password": "2e2b24f8ee40bb847fe85bb23336a39ef5948e6b49d897419ced68766b16967a",
+        "hospital_id": 10
+    },
+    "admintest_node": {
+        "password": "42304e7ecbdb9ffc145a79d9928e42015ffb1602825b2d2206849dc40cfd2734",
+        "hospital_id": 11
+    },
+    "admin": {
+        "password": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+        "hospital_id": 12
+    },
+    "hospital_13": {
+        "password": "48caafb68583936afd0d78a7bfd7046d2492fad94f3c485915f74bb60128620d",
+        "hospital_id": 13
     }
 }
