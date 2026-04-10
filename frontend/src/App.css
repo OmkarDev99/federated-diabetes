@@ -480,6 +480,61 @@ button {
   background: white;
 }
 
+.input-group-auth {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 0.4rem;
+}
+
+.input-group-auth label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 4px;
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  padding-right: 3.5rem !important; /* Make room for the eye icon */
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--text-muted);
+  transition: color 0.2s;
+  z-index: 10;
+}
+
+.password-toggle:hover {
+  color: var(--primary);
+  background: transparent !important;
+}
+
+.disabled-input {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed;
+  font-weight: 600;
+}
+
 .auth-btn {
   height: 52px;
   border-radius: 12px;

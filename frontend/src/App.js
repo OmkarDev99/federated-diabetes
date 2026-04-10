@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
 
+// Dynamic API Base URL for deployment support
+const API_BASE_URL = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
+
 function App() {
   // Auth State
   const [token, setToken] = useState(localStorage.getItem("hospitalToken") || "");
@@ -11,6 +14,17 @@ function App() {
   const [authPassword, setAuthPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [nextHospitalId, setNextHospitalId] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (authMode === "register") {
+      fetch(`${API_BASE_URL}/api/next_hospital_id`)
+        .then(res => res.json())
+        .then(data => setNextHospitalId(data.next_hospital_id))
+        .catch(err => console.error("Error fetching next ID:", err));
+    }
+  }, [authMode, API_BASE_URL]);
 
   const [patientId, setPatientId] = useState("");
   const [data, setData] = useState(null);
@@ -21,9 +35,6 @@ function App() {
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState("");
   const [isUploading, setIsUploading] = useState(false);
-
-  // Dynamic API Base URL for deployment support
-  const API_BASE_URL = process.env.REACT_APP_API_URL || "http://127.0.0.1:5000";
 
   // Clear auth when logging out
   const handleLogout = () => {
@@ -50,6 +61,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: authUsername, password: authPassword }),
       });
+      
       const result = await response.json();
 
       if (!response.ok) {
@@ -65,7 +77,8 @@ function App() {
         } else {
           // Auto switch to login
           setAuthMode("login");
-          setAuthError("Registration successful! Please login.");
+          setUploadFile(null);
+          setAuthError(result.message || "Registration successful! Please login.");
         }
       }
     } catch (err) {
@@ -177,22 +190,53 @@ function App() {
               <h2>{authMode === "login" ? "Hospital Portal Login" : "Register Node"}</h2>
               <p>Secure Federated Learning Network Access</p>
               <form onSubmit={handleAuth} className="auth-form">
-                <input 
-                  type="text" 
-                  placeholder="Hospital Username" 
-                  value={authUsername}
-                  onChange={(e) => setAuthUsername(e.target.value)}
-                  required
-                />
-                <input 
-                  type="password" 
-                  placeholder="Master Key / Password" 
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  required
-                />
+                <div className="input-group-auth">
+                  <label>Registration Info</label>
+                  <input 
+                    type="text" 
+                    placeholder="Enter Hospital Username" 
+                    value={authUsername}
+                    onChange={(e) => setAuthUsername(e.target.value)}
+                    required
+                  />
+                </div>
+                {authMode === "register" && (
+                  <div className="input-group-auth">
+                    <label>Auto-assigned Hospital ID</label>
+                    <input 
+                      type="text" 
+                      value={nextHospitalId ? `Hospital ID: ${nextHospitalId}` : "Assigning..."} 
+                      disabled
+                      className="disabled-input"
+                    />
+                  </div>
+                )}
+                <div className="input-group-auth password-group">
+                  <label>{authMode === "login" ? "Master Key" : "Create Master Password"}</label>
+                  <div className="password-input-wrapper">
+                    <input 
+                      type={showPassword ? "text" : "password"} 
+                      placeholder="Enter Password" 
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      required
+                    />
+                    <button 
+                      type="button" 
+                      className="password-toggle" 
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                      ) : (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      )}
+                    </button>
+                  </div>
+                </div>
                 <button className="primary-btn auth-btn" type="submit" disabled={isAuthenticating}>
-                  {isAuthenticating ? "Authenticating..." : (authMode === "login" ? "Secure Login" : "Register")}
+                  {isAuthenticating ? "Authenticating..." : (authMode === "login" ? "Secure Login" : "Register Node")}
                 </button>
               </form>
               {authError && <div className={`feedback-${authError.includes('successful') ? 'upload success' : 'error'}`}>{authError}</div>}

@@ -160,6 +160,12 @@ def get_auth_hospital_id():
     token = auth_header.split(" ")[1]
     return TOKENS.get(token)
 
+@app.route("/api/next_hospital_id", methods=["GET"])
+def next_hospital_id_route():
+    hospitals = load_hospitals()
+    next_id = len(hospitals) + 1
+    return jsonify({"next_hospital_id": next_id}), 200
+
 @app.route("/api/register", methods=["POST"])
 def register():
     data = request.json
@@ -179,7 +185,11 @@ def register():
         "hospital_id": next_hospital_id
     }
     save_hospitals(hospitals)
-    return jsonify({"message": "Registration successful", "hospital_id": next_hospital_id}), 200
+
+    return jsonify({
+        "message": "Registration successful! Please login to onboard your dataset.", 
+        "hospital_id": next_hospital_id
+    }), 200
 
 @app.route("/api/login", methods=["POST"])
 def login():
@@ -312,6 +322,57 @@ def run_federated_training(num_clients):
 # Upload Hospital Data Route
 # -----------------------------------
 
+def process_dataset(file, hospital_id):
+    # Load the uploaded dataset
+    df_new = pd.read_csv(file)
+    
+    # Determine current max ID from master dataset
+    master_data_path = "../dataset/cleaned_diabetic_data.csv"
+    df_master = pd.read_csv(master_data_path)
+    
+    if "ID" in df_master.columns:
+        max_id = df_master["ID"].max()
+    else:
+        max_id = 0
+        
+    # Ensure ID column is properly reassigned
+    if "ID" in df_new.columns:
+        df_new = df_new.drop(columns=["ID"])
+        
+    df_new.insert(0, "ID", range(max_id + 1, max_id + 1 + len(df_new)))
+    
+    # Stamp data with auth hospital ID
+    df_new["hospital_id"] = hospital_id
+    
+    # Split into train and test
+    train_data, test_data = train_test_split(df_new, test_size=0.30, random_state=42)
+    
+    train_dest = f"../dataset/hospital{hospital_id}.csv"
+    test_dest = f"../dataset/hospital{hospital_id}_test.csv"
+    
+    if os.path.exists(train_dest):
+        train_data.to_csv(train_dest, mode='a', header=False, index=False)
+        test_data.to_csv(test_dest, mode='a', header=False, index=False)
+    else:
+        train_data.to_csv(train_dest, index=False)
+        test_data.to_csv(test_dest, index=False)
+    
+    # Append to master dataset (without index to match original)
+    df_new.to_csv(master_data_path, mode='a', header=False, index=False)
+    
+    # Update our in-memory dataframe used for API predictions
+    global df
+    df = pd.concat([df, df_new], ignore_index=True)
+    
+    # Automatically trigger federated learning in the background
+    existing_hospitals = glob.glob("../dataset/hospital[0-9]*.csv")
+    existing_hospitals = [h for h in existing_hospitals if "_test.csv" not in h]
+    num_clients = len(existing_hospitals)
+    
+    threading.Thread(target=run_federated_training, args=(num_clients,), daemon=True).start()
+    
+    return len(df_new)
+
 @app.route("/api/upload_hospital_data", methods=["POST"])
 def upload_hospital_data():
     hospital_id = get_auth_hospital_id()
@@ -326,58 +387,12 @@ def upload_hospital_data():
         return jsonify({"error": "No file selected"}), 400
 
     try:
-        # Load the uploaded dataset
-        df_new = pd.read_csv(file)
-        
-        # Determine current max ID from master dataset
-        master_data_path = "../dataset/cleaned_diabetic_data.csv"
-        df_master = pd.read_csv(master_data_path)
-        
-        if "ID" in df_master.columns:
-            max_id = df_master["ID"].max()
-        else:
-            max_id = 0
-            
-        # Ensure ID column is properly reassigned
-        if "ID" in df_new.columns:
-            df_new = df_new.drop(columns=["ID"])
-            
-        df_new.insert(0, "ID", range(max_id + 1, max_id + 1 + len(df_new)))
-        
-        # Stamp data with auth hospital ID
-        df_new["hospital_id"] = hospital_id
-        
-        # Split into train and test
-        train_data, test_data = train_test_split(df_new, test_size=0.30, random_state=42)
-        
-        train_dest = f"../dataset/hospital{hospital_id}.csv"
-        test_dest = f"../dataset/hospital{hospital_id}_test.csv"
-        
-        if os.path.exists(train_dest):
-            train_data.to_csv(train_dest, mode='a', header=False, index=False)
-            test_data.to_csv(test_dest, mode='a', header=False, index=False)
-        else:
-            train_data.to_csv(train_dest, index=False)
-            test_data.to_csv(test_dest, index=False)
-        
-        # Append to master dataset (without index to match original)
-        df_new.to_csv(master_data_path, mode='a', header=False, index=False)
-        
-        # Update our in-memory dataframe used for API predictions
-        global df
-        df = pd.concat([df, df_new], ignore_index=True)
-        
-        # Automatically trigger federated learning in the background
-        existing_hospitals = glob.glob("../dataset/hospital[0-9]*.csv")
-        existing_hospitals = [h for h in existing_hospitals if "_test.csv" not in h]
-        num_clients = len(existing_hospitals)
-        
-        threading.Thread(target=run_federated_training, args=(num_clients,), daemon=True).start()
+        records_added = process_dataset(file, hospital_id)
         
         return jsonify({
             "message": f"Hospital {hospital_id} successfully updated network!",
             "hospital_id": hospital_id,
-            "records_added": len(df_new)
+            "records_added": records_added
         }), 200
 
     except Exception as e:

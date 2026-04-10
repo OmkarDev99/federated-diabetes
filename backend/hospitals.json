@@ -18,5 +18,9 @@
     "hospital_5": {
         "password": "8b2c86ea9cf2ea4eb517fd1e06b74f399e7fec0fef92e3b482a6cf2e2b092023",
         "hospital_id": 5
+    },
+    "hospital_6": {
+        "password": "598a1a400c1dfdf36974e69d7e1bc98593f2e15015eed8e9b7e47a83b31693d5",
+        "hospital_id": 6
     }
 }
